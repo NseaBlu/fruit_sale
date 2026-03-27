@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from app.db import get_conn, init_db
+from app.db import ensure_db_ready, get_conn, get_db_status
 from app.model import predict_next_week, train_model
 
 
@@ -31,12 +31,26 @@ class StockInput(BaseModel):
 
 @app.on_event("startup")
 def startup():
-    init_db()
+    created_new = ensure_db_ready()
+    if created_new:
+        print("Database not found, initialized new database: fruit_store.db")
+    else:
+        print("Database found, using existing database: fruit_store.db")
 
 
 @app.get("/")
 def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={},
+    )
+
+
+@app.get("/api/status")
+def status():
+    # Startup 会确保数据库表存在；这里再提供一个可视化检查接口。
+    return get_db_status()
 
 
 @app.post("/api/sales")
@@ -65,6 +79,76 @@ def save_stock(payload: StockInput):
             (payload.fruit_name.strip(), payload.stock_now, record_time),
         )
     return {"message": "stock saved", "record_time": record_time}
+
+
+@app.get("/api/sales")
+def list_sales(
+    fruit_name: Optional[str] = None,
+    start_time: Optional[str] = None,
+    end_time: Optional[str] = None,
+    limit: int = 100,
+):
+    if limit < 1 or limit > 1000:
+        raise HTTPException(status_code=400, detail="limit must be between 1 and 1000")
+
+    sql = """
+        SELECT id, fruit_name, quantity, sale_time
+        FROM sales_records
+        WHERE 1=1
+    """
+    params = []
+
+    if fruit_name:
+        sql += " AND fruit_name = ?"
+        params.append(fruit_name.strip())
+    if start_time:
+        sql += " AND sale_time >= ?"
+        params.append(start_time)
+    if end_time:
+        sql += " AND sale_time <= ?"
+        params.append(end_time)
+
+    sql += " ORDER BY sale_time DESC LIMIT ?"
+    params.append(limit)
+
+    with get_conn() as conn:
+        rows = conn.execute(sql, tuple(params)).fetchall()
+    return JSONResponse([dict(r) for r in rows])
+
+
+@app.get("/api/stock")
+def list_stock(
+    fruit_name: Optional[str] = None,
+    start_time: Optional[str] = None,
+    end_time: Optional[str] = None,
+    limit: int = 100,
+):
+    if limit < 1 or limit > 1000:
+        raise HTTPException(status_code=400, detail="limit must be between 1 and 1000")
+
+    sql = """
+        SELECT id, fruit_name, stock_now, record_time
+        FROM inventory_snapshots
+        WHERE 1=1
+    """
+    params = []
+
+    if fruit_name:
+        sql += " AND fruit_name = ?"
+        params.append(fruit_name.strip())
+    if start_time:
+        sql += " AND record_time >= ?"
+        params.append(start_time)
+    if end_time:
+        sql += " AND record_time <= ?"
+        params.append(end_time)
+
+    sql += " ORDER BY record_time DESC LIMIT ?"
+    params.append(limit)
+
+    with get_conn() as conn:
+        rows = conn.execute(sql, tuple(params)).fetchall()
+    return JSONResponse([dict(r) for r in rows])
 
 
 @app.post("/api/train")

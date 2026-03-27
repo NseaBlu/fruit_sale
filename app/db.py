@@ -5,6 +5,8 @@ from pathlib import Path
 
 DB_PATH = Path(__file__).resolve().parent.parent / "fruit_store.db"
 
+REQUIRED_TABLES = ["sales_records", "inventory_snapshots", "weekly_forecasts"]
+
 
 @contextmanager
 def get_conn():
@@ -53,3 +55,37 @@ def init_db():
             )
             """
         )
+
+
+def ensure_db_ready() -> bool:
+    """
+    Ensure database file and tables exist.
+    Returns True if a new database file was created, else False.
+    """
+    created_new = not DB_PATH.exists()
+    init_db()
+    return created_new
+
+
+def get_existing_tables() -> set[str]:
+    if not DB_PATH.exists():
+        return set()
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
+    return {str(r["name"]) for r in rows}
+
+
+def get_db_status() -> dict:
+    db_exists = DB_PATH.exists()
+    existing_tables = get_existing_tables()
+    missing_tables = [t for t in REQUIRED_TABLES if t not in existing_tables]
+    return {
+        "db_path": str(DB_PATH),
+        "db_exists": db_exists,
+        "required_tables": REQUIRED_TABLES,
+        "existing_tables": sorted(existing_tables),
+        "missing_tables": missing_tables,
+        "tables_ok": len(missing_tables) == 0,
+    }

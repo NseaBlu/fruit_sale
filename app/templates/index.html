@@ -10,6 +10,7 @@
   <main class="container">
     <h1>水果库存预测系统</h1>
     <p class="hint">先训练，再录入，最后每周预测。</p>
+    <div id="app-status" class="status">正在检查后端状态...</div>
 
     <section class="card">
       <h2>录入销售</h2>
@@ -51,6 +52,26 @@
       <h2>最近预测记录</h2>
       <button id="refresh-btn" type="button">刷新</button>
       <div id="forecast-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>销售记录查询</h2>
+      <form id="sales-view-form">
+        <input name="fruit_name" placeholder="水果名(可不填，例如 苹果)" />
+        <input name="limit" type="number" min="1" max="100" step="1" value="20" />
+        <button type="submit">查询</button>
+      </form>
+      <div id="sales-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>库存快照查询</h2>
+      <form id="stock-view-form">
+        <input name="fruit_name" placeholder="水果名(可不填，例如 苹果)" />
+        <input name="limit" type="number" min="1" max="100" step="1" value="20" />
+        <button type="submit">查询</button>
+      </form>
+      <div id="stock-list"></div>
     </section>
   </main>
   <script src="/static/app.js"></script>

@@ -47,3 +47,22 @@ pre {
   border-bottom: 1px solid #eceff3;
   padding: 8px 0;
 }
+
+.status {
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  color: #111827;
+}
+
+.status-ok {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+}
+
+.status-bad {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
