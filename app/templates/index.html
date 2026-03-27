@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水果库存预测系统</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>水果库存预测系统</h1>
+    <p class="hint">先训练，再录入，最后每周预测。</p>
+
+    <section class="card">
+      <h2>录入销售</h2>
+      <form id="sale-form">
+        <input name="fruit_name" placeholder="水果名，如 苹果" required />
+        <input name="quantity" type="number" min="0" step="0.01" placeholder="销量" required />
+        <button type="submit">提交</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>更新库存</h2>
+      <form id="stock-form">
+        <input name="fruit_name" placeholder="水果名，如 苹果" required />
+        <input name="stock_now" type="number" min="0" step="0.01" placeholder="当前库存" required />
+        <button type="submit">保存</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>训练模型</h2>
+      <form id="train-form">
+        <input name="fruit_name" placeholder="水果名，如 苹果" required />
+        <button type="submit">训练</button>
+      </form>
+      <pre id="train-result">暂无训练结果</pre>
+    </section>
+
+    <section class="card">
+      <h2>预测下周库存</h2>
+      <form id="forecast-form">
+        <input name="fruit_name" placeholder="水果名，如 苹果" required />
+        <button type="submit">预测</button>
+      </form>
+      <pre id="forecast-result">暂无预测结果</pre>
+    </section>
+
+    <section class="card">
+      <h2>最近预测记录</h2>
+      <button id="refresh-btn" type="button">刷新</button>
+      <div id="forecast-list"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
